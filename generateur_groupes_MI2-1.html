@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Générateur de Groupes — MI2</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #181c27;
+      --surface2:  #1e2336;
+      --border:    #2a3050;
+      --accent:    #4f7cff;
+      --accent2:   #7c9fff;
+      --gold:      #f0b429;
+      --text:      #e8eaf6;
+      --text-dim:  #7986b0;
+      --success:   #4caf8a;
+      --radius:    14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    /* ── LOGIN PAGE ── */
+    .login-page {
+      position: fixed; inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #080c18;
+      overflow: hidden;
+    }
+    .login-page.hidden { display: none; }
+    .login-page::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 30% 50%, rgba(79,124,255,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 75% 40%, rgba(99,102,241,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .login-page::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(79,124,255,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,124,255,0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+    .login-card {
+      position: relative; z-index: 1;
+      background: rgba(24,28,39,0.9);
+      border: 1px solid rgba(79,124,255,0.25);
+      border-radius: 20px;
+      padding: 48px 44px;
+      width: 100%; max-width: 420px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 0 1px rgba(79,124,255,0.1), 0 24px 80px rgba(0,0,0,0.5), 0 0 60px rgba(79,124,255,0.08);
+      animation: loginSlideIn 0.7s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+    }
+    @keyframes loginSlideIn {
+      from { opacity:0; transform: translateY(30px) scale(0.96); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+    .login-logo { text-align:center; margin-bottom:32px; }
+    .login-logo-icon {
+      width:60px; height:60px;
+      background: linear-gradient(135deg,#4f7cff,#6366f1);
+      border-radius:16px;
+      display:inline-flex; align-items:center; justify-content:center;
+      font-size:26px; margin-bottom:16px;
+      box-shadow: 0 8px 24px rgba(79,124,255,0.35);
+    }
+    .login-title {
+      font-family:'DM Serif Display',serif;
+      font-size:1.7rem; color:var(--text); margin-bottom:6px;
+    }
+    .login-subtitle { font-size:13px; color:var(--text-dim); font-weight:300; }
+    .login-form { display:flex; flex-direction:column; gap:18px; }
+    .login-field { display:flex; flex-direction:column; gap:8px; }
+    .login-field label {
+      font-size:12px; font-weight:500; letter-spacing:1.5px;
+      text-transform:uppercase; color:var(--text-dim);
+    }
+    .login-input-wrap { position:relative; }
+    .login-input-icon {
+      position:absolute; left:14px; top:50%;
+      transform:translateY(-50%); font-size:16px; pointer-events:none;
+    }
+    .login-field input {
+      width:100%;
+      background:rgba(30,35,54,0.8);
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:13px 16px 13px 42px;
+      font-family:'DM Sans',sans-serif; font-size:15px; color:var(--text);
+      outline:none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .login-field input:focus {
+      border-color:var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,124,255,0.15);
+    }
+    .login-error {
+      display:none;
+      background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3);
+      color:#f87171; font-size:13px; padding:10px 14px;
+      border-radius:8px; text-align:center; animation: shake 0.4s ease;
+    }
+    .login-error.visible { display:block; }
+    @keyframes shake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)}
+      40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+    }
+    .login-btn {
+      width:100%; padding:14px;
+      background:linear-gradient(135deg,#4f7cff,#6366f1);
+      color:#fff; border:none; border-radius:10px;
+      font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500;
+      cursor:pointer; transition:all 0.2s; letter-spacing:0.3px;
+      box-shadow:0 4px 20px rgba(79,124,255,0.3); margin-top:4px;
+    }
+    .login-btn:hover { transform:translateY(-1px); box-shadow:0 8px 28px rgba(79,124,255,0.45); }
+    .login-footer { text-align:center; margin-top:24px; font-size:11px; color:var(--text-dim); }
+    .login-footer span { color:var(--accent2); }
+    .show-pwd {
+      position:absolute; right:14px; top:50%; transform:translateY(-50%);
+      background:none; border:none; color:var(--text-dim);
+      cursor:pointer; font-size:14px; transition:color 0.2s;
+    }
+    .show-pwd:hover { color:var(--accent2); }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(79,124,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,124,255,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 50px 24px 80px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 50px;
+      animation: fadeDown 0.8s ease forwards;
+    }
+
+    .header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(79,124,255,0.1);
+      border: 1px solid rgba(79,124,255,0.3);
+      color: var(--accent2);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 50px;
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+
+    .header h1 em {
+      font-style: italic;
+      color: var(--accent2);
+    }
+
+    .header p {
+      margin-top: 14px;
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-dim);
+    }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+      animation: fadeDown 0.8s ease forwards 0.15s;
+      opacity: 0;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 22px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ── Controls panel ── */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s ease forwards 0.2s;
+      opacity: 0;
+    }
+
+    .controls-title {
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: end;
+    }
+
+    @media (max-width: 560px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .field select option { background: var(--surface2); }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #3d6ce6; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(79,124,255,0.3); }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent2); }
+
+    .btn-gold {
+      background: rgba(240,180,41,0.1);
+      color: var(--gold);
+      border: 1px solid rgba(240,180,41,0.3);
+    }
+    .btn-gold:hover { background: rgba(240,180,41,0.2); }
+
+    /* ── Student list toggle ── */
+    .students-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 32px;
+      overflow: hidden;
+      animation: fadeUp 0.8s ease forwards 0.3s;
+      opacity: 0;
+    }
+
+    .students-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .students-header:hover { background: var(--surface2); }
+
+    .students-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .students-dot {
+      width: 8px; height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .students-toggle {
+      font-size: 18px;
+      color: var(--text-dim);
+      transition: transform 0.3s;
+    }
+    .students-toggle.open { transform: rotate(180deg); }
+
+    .students-body {
+      display: none;
+      padding: 0 24px 24px;
+    }
+    .students-body.open { display: block; }
+
+    .students-search {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .students-search:focus { border-color: var(--accent); }
+
+    .students-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .students-grid::-webkit-scrollbar { width: 4px; }
+    .students-grid::-webkit-scrollbar-track { background: var(--surface2); border-radius: 4px; }
+    .students-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .student-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .student-chip:hover { border-color: var(--accent); }
+    .student-chip.excluded {
+      opacity: 0.35;
+      text-decoration: line-through;
+      border-color: transparent;
+    }
+
+    .student-chip .avatar {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* ── Result section ── */
+    .result-section {
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .result-section.visible { opacity: 1; }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .result-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--text);
+    }
+
+    .result-meta {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: popIn 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .group-header {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .group-name {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .group-count {
+      font-size: 11px;
+      background: rgba(255,255,255,0.08);
+      padding: 3px 10px;
+      border-radius: 50px;
+      color: var(--text-dim);
+    }
+
+    .group-members {
+      padding: 4px 18px 18px;
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 13px;
+      color: var(--text);
+    }
+    .member-row:last-child { border-bottom: none; }
+
+    .member-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .member-name { flex: 1; line-height: 1.2; }
+    .member-rg {
+      font-size: 9px;
+      background: rgba(240,180,41,0.15);
+      color: var(--gold);
+      border: 1px solid rgba(240,180,41,0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-dim);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+    .empty-text { font-size: 15px; }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Countdown overlay ── */
+    .countdown-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(10, 12, 20, 0.92);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .countdown-overlay.active { display: flex; }
+
+    .countdown-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(8rem, 25vw, 18rem);
+      color: var(--accent);
+      line-height: 1;
+      animation: countPop 0.9s ease forwards;
+      text-shadow: 0 0 80px rgba(79,124,255,0.6);
+    }
+    .countdown-num.go {
+      color: var(--success);
+      text-shadow: 0 0 80px rgba(76,175,138,0.7);
+    }
+
+    @keyframes countPop {
+      0%   { transform: scale(2); opacity: 0; }
+      30%  { transform: scale(1); opacity: 1; }
+      70%  { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.5); opacity: 0; }
+    }
+
+    /* ── Surprise mode ── */
+    .surprise-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: #0a0c14;
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+    .surprise-overlay.active { display: flex; }
+
+    .surprise-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      color: var(--text);
+      text-align: center;
+      letter-spacing: -0.5px;
+    }
+
+    .surprise-group-label {
+      font-size: 13px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .surprise-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-style: italic;
+      text-align: center;
+      animation: revealName 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      opacity: 0;
+    }
+
+    @keyframes revealName {
+      0%   { opacity: 0; transform: translateY(40px) scale(0.8); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .surprise-progress {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .surprise-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .surprise-bar {
+      width: 300px;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .surprise-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Rename group ── */
+    .group-name-editable {
+      cursor: pointer;
+      border-bottom: 1px dashed transparent;
+      transition: border-color 0.2s;
+      outline: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-family: 'DM Sans', sans-serif;
+      width: 120px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .group-name-editable:hover,
+    .group-name-editable:focus {
+      border-bottom-color: currentColor;
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* ── Btn surprise ── */
+    .btn-surprise {
+      background: rgba(168,85,247,0.12);
+      color: #c084fc;
+      border: 1px solid rgba(168,85,247,0.35);
+    }
+    .btn-surprise:hover { background: rgba(168,85,247,0.22); }
+
+    .btn-pdf {
+      background: rgba(76,175,138,0.12);
+      color: #4caf8a;
+      border: 1px solid rgba(76,175,138,0.35);
+    }
+    .btn-pdf:hover { background: rgba(76,175,138,0.22); }
+
+    /* ── Logout button ── */
+    .logout-btn {
+      position: fixed;
+      top: 18px; right: 20px;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #f87171;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .logout-btn.visible { display: flex; }
+    .logout-btn:hover { background: rgba(239,68,68,0.2); transform: translateY(-1px); }
+
+    /* ── Welcome overlay ── */
+    .welcome-overlay {
+      position: fixed; inset: 0;
+      z-index: 9998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8,12,24,0.92);
+      backdrop-filter: blur(12px);
+    }
+    .welcome-overlay.active { display: flex; }
+    .welcome-box {
+      text-align: center;
+      animation: welcomePop 0.6s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+    }
+    @keyframes welcomePop {
+      from { opacity:0; transform: scale(0.8); }
+      to   { opacity:1; transform: scale(1); }
+    }
+    .welcome-emoji { font-size: 64px; margin-bottom: 20px; display: block; }
+    .welcome-text {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .welcome-text em { font-style: italic; color: var(--accent2); }
+    .welcome-sub { font-size: 15px; color: var(--text-dim); font-weight: 300; }
+
+    /* ── Print / PDF styles ── */
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      body::before { display: none; }
+      .header, .stats-bar, .controls, .students-panel, .result-header, .footer { display: none !important; }
+      .countdown-overlay, .surprise-overlay { display: none !important; }
+      .container { padding: 0 !important; max-width: 100% !important; }
+      .result-section { opacity: 1 !important; }
+      .groups-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 12px !important;
+      }
+      .group-card {
+        background: #fff !important;
+        border: 1.5px solid #ccc !important;
+        border-radius: 8px !important;
+        page-break-inside: avoid;
+        animation: none !important;
+        opacity: 1 !important;
+      }
+      .group-header { background: #f5f5f5 !important; }
+      .group-name-editable { color: #222 !important; }
+      .group-count { color: #666 !important; background: #eee !important; }
+      .member-row { border-bottom-color: #eee !important; }
+      .member-name { color: #111 !important; }
+      .member-avatar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      /* PDF header */
+      .pdf-header { display: block !important; }
+    }
+
+    .pdf-header {
+      display: none;
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #ddd;
+    }
+    .pdf-header h2 { font-size: 1.4rem; color: #222; margin-bottom: 4px; }
+    .pdf-header p  { font-size: 12px; color: #888; }
+    .footer {
+      text-align: center;
+      margin-top: 60px;
+      font-size: 12px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+    .footer strong { color: var(--accent2); }
+  </style>
+</head>
+<body>
+<!-- ── LOGIN PAGE ── -->
+<div class="login-page" id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🎓</div>
+      <div class="login-title">Accès Réservé</div>
+      <div class="login-subtitle">Générateur de Groupes · Promotion MI2</div>
+    </div>
+
+    <div class="login-form">
+      <div class="login-field">
+        <label>Nom d'utilisateur</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">👤</span>
+          <input type="text" id="loginUser" placeholder="Entrez le nom d'utilisateur" autocomplete="username"/>
+        </div>
+      </div>
+
+      <div class="login-field">
+        <label>Mot de passe</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">🔒</span>
+          <input type="password" id="loginPass" placeholder="Entrez le mot de passe" autocomplete="current-password"/>
+          <button class="show-pwd" type="button" onclick="togglePwd(this)" tabindex="-1">👁</button>
+        </div>
+      </div>
+
+      <div class="login-error" id="loginError">❌ Identifiants incorrects. Réessayez.</div>
+
+      <button class="login-btn" onclick="doLogin()">🔐 Se connecter</button>
+    </div>
+
+    <div class="login-footer">
+      Accès réservé aux <span>profs & responsables MI2</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Logout button -->
+  <button class="logout-btn" id="logoutBtn" onclick="doLogout()">🚪 Déconnexion</button>
+
+  <!-- Welcome overlay -->
+  <div class="welcome-overlay" id="welcomeOverlay">
+    <div class="welcome-box">
+      <span class="welcome-emoji">👋</span>
+      <div class="welcome-text">Bienvenue, <em>MI2-Admin</em></div>
+      <div class="welcome-sub">Chargement du générateur...</div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">🎓 Promotion MI2</div>
+    <h1>Générateur de<br/><em>Groupes Aléatoires</em></h1>
+    <p>Formez des groupes équilibrés en un clic — classe MI2</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat">
+      <div class="stat-num" id="statTotal">75</div>
+      <div class="stat-label">Étudiants</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statActive">75</div>
+      <div class="stat-label">Actifs</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statGroups">—</div>
+      <div class="stat-label">Groupes</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statSize">—</div>
+      <div class="stat-label">Par groupe</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="controls-title">⚙ Configuration</div>
+    <div class="controls-grid">
+      <div class="field">
+        <label>Mode de répartition</label>
+        <select id="modeSelect">
+          <option value="bySize">Par taille de groupe</option>
+          <option value="byCount">Par nombre de groupes</option>
+          <option value="byCycle">Cycle équilibré (ex: 8 8 8 7 7)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="valueLabel">Personnes par groupe</label>
+        <input type="number" id="groupValue" value="4" min="2" max="20"/>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="startWithCountdown()">⚡ Générer les groupes</button>
+      <button class="btn btn-secondary" onclick="regenerate()">🔀 Mélanger à nouveau</button>
+      <button class="btn btn-gold" onclick="copyResults()">📋 Copier les résultats</button>
+      <button class="btn btn-surprise" onclick="startSurprise()">🎭 Mode Surprise</button>
+      <button class="btn btn-pdf" onclick="exportPDF()">🖨️ Exporter PDF</button>
+    </div>
+  </div>
+
+  <!-- Students panel -->
+  <div class="students-panel">
+    <div class="students-header" onclick="toggleStudents()">
+      <div class="students-header-left">
+        <span class="students-dot"></span>
+        <span id="studentsPanelTitle">Liste des étudiants — cliquez pour afficher</span>
+      </div>
+      <span class="students-toggle" id="studentsToggle">▼</span>
+    </div>
+    <div class="students-body" id="studentsBody">
+      <input class="students-search" type="text" placeholder="🔍 Rechercher un étudiant..." oninput="filterStudents(this.value)"/>
+      <div class="students-grid" id="studentsGrid"></div>
+      <div style="margin-top:14px; font-size:12px; color:var(--text-dim);">
+        💡 Cliquez sur un nom pour l'exclure temporairement de la génération
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Header (visible only when printing) -->
+  <div class="pdf-header" id="pdfHeader">
+    <h2>Groupes de travail — Promotion MI2</h2>
+    <p id="pdfDate"></p>
+  </div>
+
+  <!-- Results -->
+  <div class="result-section" id="resultSection">
+    <div class="result-header">
+      <div class="result-title">Résultats</div>
+      <div class="result-meta" id="resultMeta"></div>
+    </div>
+    <div class="groups-grid" id="groupsGrid">
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <div class="empty-text">Configurez et lancez la génération pour voir les groupes ici</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Développé par <strong>Aristide ADODJO</strong> · MI2
+  </div>
+
+</div>
+
+<!-- Countdown overlay -->
+<div class="countdown-overlay" id="countdownOverlay">
+  <div class="countdown-num" id="countdownNum">3</div>
+</div>
+
+<!-- Surprise mode overlay -->
+<div class="surprise-overlay" id="surpriseOverlay">
+  <div class="surprise-group-label" id="surpriseGroupLabel">Groupe 1</div>
+  <div class="surprise-title">Et le membre suivant est...</div>
+  <div class="surprise-name" id="surpriseName" style="color:#7c9fff">—</div>
+  <div class="surprise-bar"><div class="surprise-bar-fill" id="surpriseBarFill" style="width:0%"></div></div>
+  <div class="surprise-progress" id="surpriseProgress"></div>
+  <div class="surprise-controls">
+    <button class="btn btn-primary" onclick="surpriseNext()">➡ Suivant</button>
+    <button class="btn btn-secondary" onclick="closeSurprise()">✖ Fermer</button>
+  </div>
+</div>
+
+<script>
+  // ── LOGIN ──
+  const CREDENTIALS = { username: 'MI2-Admin', password: 'MI2@2025' };
+
+  function doLogin() {
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const err  = document.getElementById('loginError');
+
+    if (user === CREDENTIALS.username && pass === CREDENTIALS.password) {
+      err.classList.remove('visible');
+      const card = document.querySelector('.login-card');
+      card.style.transition = 'opacity 0.4s, transform 0.4s';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        document.getElementById('loginPage').classList.add('hidden');
+        // Show welcome overlay
+        const wo = document.getElementById('welcomeOverlay');
+        wo.classList.add('active');
+        setTimeout(() => {
+          wo.style.transition = 'opacity 0.5s';
+          wo.style.opacity = '0';
+          setTimeout(() => {
+            wo.classList.remove('active');
+            wo.style.opacity = '';
+            // Show logout button
+            document.getElementById('logoutBtn').classList.add('visible');
+            // Animate stats
+            animateStats();
+          }, 500);
+        }, 1800);
+      }, 400);
+    } else {
+      err.classList.remove('visible');
+      void err.offsetWidth;
+      err.classList.add('visible');
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginPass').focus();
+    }
+  }
+
+  function togglePwd(btn) {
+    const input = document.getElementById('loginPass');
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+    else { input.type = 'password'; btn.textContent = '👁'; }
+  }
+
+  function doLogout() {
+    if (!confirm('Voulez-vous vous déconnecter ?')) return;
+    document.getElementById('logoutBtn').classList.remove('visible');
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginError').classList.remove('visible');
+    const lp = document.getElementById('loginPage');
+    lp.classList.remove('hidden');
+    lp.style.opacity = '0';
+    lp.style.transition = 'opacity 0.4s';
+    setTimeout(() => { lp.style.opacity = '1'; }, 10);
+  }
+
+  // ── Animated counter ──
+  function animateCounter(el, target, duration = 800) {
+    const start = 0;
+    const startTime = performance.now();
+    function update(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(start + (target - start) * eased);
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  function animateStats() {
+    const total = ALL_STUDENTS.length;
+    const active = ALL_STUDENTS.filter(s => !excluded.has(s)).length;
+    animateCounter(document.getElementById('statTotal'), total, 900);
+    animateCounter(document.getElementById('statActive'), active, 900);
+  }
+
+  // Allow Enter key on login
+  document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('loginPage').classList.contains('hidden')) {
+      if (e.key === 'Enter') doLogin();
+    }
+  });
+
+  // ── All students ──
+  const ALL_STUDENTS = [
+    "CAPO-CHICHI Miguel","GOGOYI Pharel","GOUDJALANAN Martinien","SABIGASSA Adéchinan","AHEHOMBO Aquilas",
+    "DANNON Adonis","GUIDI Ursula","TOLLO Ulrich","KPATENON Herman","SEGBEMON Espoir",
+    "ASSONGBA Wilfried","OWODO Fréjus","DJAGODO Archille","ALIA Jocelyn","TOZE Grâce",
+    "ANANI Josaphat","SOSSOU Laurence","ZANNOU Anselme","HOUNKPEVI Wilfried","SAOSSI Marius",
+    "ABINONKPA Guillaume","ADJANAHOUN Samuel","HOUNGUEVOUN Obed","ASSANI Abdul","KPOSSOU Amos",
+    "M'PO Moudougou","ADODJO Aristide","IDOLEKE Cécile","ETCHOU Mercader","HOUNON Fabrice",
+    "DOSSA Enock","ADJANON Cléopace","HOSSOU Fernando","HOUNTOUKPE Moïs","MORA KPAÏ Amzath",
+    "BABA DJIMBA Sôbirou","GOHOME Jésukpego","DO-REGO Abdul","LAGOYE Innocent","SEGNIHO Mahutin",
+    "OCHILET Jordy","AGBOVE Comlan","BESSAN Josias","AGBOHOUTO Franck","KPOGUE Chérubin",
+    "SOHOU Sulpice","ADODJO Espérance","NASSARA O'Hearn","AGBODJOGBE Cédric",
+    "CODJIA Simeon","AKONDE Mariano","ABO Athanase","EDJAGON Géraud",
+    "AGBOGNONNON Trésor","SOSSOUKPE Carlos","ADOKO Roméo","AGBODO Séverine",
+    "GBEWAKPONOU Ferdinand","KETOUNHOUDE Prince","AVLESSI Rivalant","AYIGBA Maxime",
+    "AGBANONOU Fafanéva","DOHOU Prince","DJEVESSO Gildas","ADJIKPETO Charbel",
+    "EGOUNLETI Abraham","HOUNKPE Wenceslas","DJOGO Eudes","ZODEHOUNGAN Grégory"
+  ];
+
+  const COLORS = [
+    'linear-gradient(135deg,#4f7cff,#7c9fff)',
+    'linear-gradient(135deg,#f0b429,#f97316)',
+    'linear-gradient(135deg,#4caf8a,#22c55e)',
+    'linear-gradient(135deg,#a855f7,#ec4899)',
+    'linear-gradient(135deg,#06b6d4,#3b82f6)',
+    'linear-gradient(135deg,#ef4444,#f97316)',
+    'linear-gradient(135deg,#8b5cf6,#4f7cff)',
+    'linear-gradient(135deg,#10b981,#06b6d4)',
+  ];
+
+  const GROUP_COLORS = [
+    { bg: 'rgba(79,124,255,0.12)', border: 'rgba(79,124,255,0.35)', text: '#7c9fff' },
+    { bg: 'rgba(240,180,41,0.12)', border: 'rgba(240,180,41,0.35)', text: '#f0b429' },
+    { bg: 'rgba(76,175,138,0.12)', border: 'rgba(76,175,138,0.35)', text: '#4caf8a' },
+    { bg: 'rgba(168,85,247,0.12)', border: 'rgba(168,85,247,0.35)', text: '#c084fc' },
+    { bg: 'rgba(6,182,212,0.12)',  border: 'rgba(6,182,212,0.35)',  text: '#22d3ee' },
+    { bg: 'rgba(239,68,68,0.12)',  border: 'rgba(239,68,68,0.35)',  text: '#f87171' },
+    { bg: 'rgba(139,92,246,0.12)', border: 'rgba(139,92,246,0.35)', text: '#a78bfa' },
+    { bg: 'rgba(16,185,129,0.12)', border: 'rgba(16,185,129,0.35)', text: '#34d399' },
+  ];
+
+  let excluded = new Set();
+  let lastGroups = [];
+  let groupNames = {};
+
+  // ── Surprise mode state ──
+  let surpriseQueue = [];
+  let surpriseIndex = 0;
+
+  function getInitials(name) {
+    const parts = name.trim().split(' ');
+    return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // ── Export PDF ──
+  function exportPDF() {
+    if (!lastGroups.length) { alert('Générez d\'abord des groupes avant d\'exporter !'); return; }
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('fr-FR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    document.getElementById('pdfDate').textContent = `Généré le ${dateStr} · ${lastGroups.length} groupes · ${ALL_STUDENTS.filter(s=>!excluded.has(s)).length} étudiants`;
+    setTimeout(() => window.print(), 100);
+  }
+
+  // ── Countdown ──
+  function startWithCountdown() {
+    const overlay = document.getElementById('countdownOverlay');
+    const num = document.getElementById('countdownNum');
+    overlay.classList.add('active');
+    let count = 3;
+    num.textContent = count;
+    num.className = 'countdown-num';
+    void num.offsetWidth;
+
+    const interval = setInterval(() => {
+      count--;
+      num.className = 'countdown-num';
+      void num.offsetWidth;
+      if (count > 0) {
+        num.textContent = count;
+        num.className = 'countdown-num';
+      } else {
+        num.textContent = 'GO !';
+        num.classList.add('go');
+        clearInterval(interval);
+        setTimeout(() => {
+          overlay.classList.remove('active');
+          generateGroups();
+        }, 900);
+      }
+    }, 1000);
+  }
+
+  // ── Build student chips ──
+  function buildStudentChips(filter = '') {
+    const grid = document.getElementById('studentsGrid');
+    grid.innerHTML = '';
+    const lower = filter.toLowerCase();
+    ALL_STUDENTS
+      .filter(s => s.toLowerCase().includes(lower))
+      .forEach((name, i) => {
+        const chip = document.createElement('div');
+        chip.className = 'student-chip' + (excluded.has(name) ? ' excluded' : '');
+        chip.dataset.name = name;
+        chip.innerHTML = `
+          <div class="avatar" style="background:${COLORS[i % COLORS.length]}">${getInitials(name)}</div>
+          <span>${name}</span>
+        `;
+        chip.onclick = () => toggleExclude(name, chip);
+        grid.appendChild(chip);
+      });
+  }
+
+  function toggleExclude(name, chip) {
+    if (excluded.has(name)) { excluded.delete(name); chip.classList.remove('excluded'); }
+    else { excluded.add(name); chip.classList.add('excluded'); }
+    updateStats();
+  }
+
+  function filterStudents(val) { buildStudentChips(val); }
+
+  function toggleStudents() {
+    const body = document.getElementById('studentsBody');
+    const toggle = document.getElementById('studentsToggle');
+    const isOpen = body.classList.toggle('open');
+    toggle.classList.toggle('open', isOpen);
+    document.getElementById('studentsPanelTitle').textContent =
+      isOpen ? 'Liste des étudiants — cliquez pour masquer' : 'Liste des étudiants — cliquez pour afficher';
+  }
+
+  function updateStats() {
+    const active = ALL_STUDENTS.filter(s => !excluded.has(s)).length;
+    document.getElementById('statTotal').textContent = ALL_STUDENTS.length;
+    document.getElementById('statActive').textContent = active;
+    const val = parseInt(document.getElementById('groupValue').value) || 4;
+    const mode = document.getElementById('modeSelect').value;
+    if (mode === 'bySize') {
+      document.getElementById('statGroups').textContent = Math.ceil(active / val);
+      document.getElementById('statSize').textContent = val;
+    } else {
+      document.getElementById('statGroups').textContent = val;
+      document.getElementById('statSize').textContent = Math.ceil(active / val);
+    }
+  }
+
+  function generateGroups() {
+    const active = ALL_STUDENTS.filter(s => !excluded.has(s));
+    const shuffled = shuffle(active);
+    const val = parseInt(document.getElementById('groupValue').value) || 4;
+    const mode = document.getElementById('modeSelect').value;
+
+    let groups = [];
+
+    if (mode === 'bySize') {
+      // Standard: slice by size, last group may be smaller
+      for (let i = 0; i < shuffled.length; i += val) {
+        groups.push(shuffled.slice(i, i + val));
+      }
+    } else if (mode === 'byCount') {
+      const count = Math.min(val, shuffled.length);
+      for (let i = 0; i < count; i++) groups.push([]);
+      shuffled.forEach((s, i) => groups[i % count].push(s));
+    } else if (mode === 'byCycle') {
+      // Cycle: distribute evenly — sizes differ by at most 1
+      // e.g. 38 students, size 8 → groups of 8,8,8,7,7,7 (6 groups)
+      const n = shuffled.length;
+      const numGroups = Math.ceil(n / val);
+      const bigSize = val;
+      const smallSize = val - 1;
+      const bigCount = n - numGroups * smallSize; // how many groups get val members
+      const smallCount = numGroups - bigCount;
+
+      let idx = 0;
+      for (let i = 0; i < numGroups; i++) {
+        const size = i < bigCount ? bigSize : smallSize;
+        groups.push(shuffled.slice(idx, idx + size));
+        idx += size;
+      }
+    }
+
+    groupNames = {};
+    lastGroups = groups;
+    renderGroups(groups);
+    // Animate stat counters after generation
+    const groupsEl = document.getElementById('statGroups');
+    const sizeEl   = document.getElementById('statSize');
+    animateCounter(groupsEl, groups.length, 600);
+    const avgSize = Math.round(shuffled.length / groups.length);
+    animateCounter(sizeEl, avgSize, 600);
+  }
+
+  function regenerate() { if (lastGroups.length) generateGroups(); }
+
+  // ── Render groups with rename feature ──
+  function renderGroups(groups) {
+    const grid = document.getElementById('groupsGrid');
+    const section = document.getElementById('resultSection');
+    grid.innerHTML = '';
+    section.classList.add('visible');
+    document.getElementById('statGroups').textContent = groups.length;
+
+    // Show distribution summary e.g. "8 × 3, 7 × 2"
+    const sizes = {};
+    groups.forEach(g => { sizes[g.length] = (sizes[g.length] || 0) + 1; });
+    const distrib = Object.entries(sizes).sort((a,b) => b[0]-a[0])
+      .map(([s, c]) => `${s} × ${c}`).join(', ');
+
+    document.getElementById('resultMeta').textContent =
+      `${groups.length} groupes · ${ALL_STUDENTS.filter(s=>!excluded.has(s)).length} étudiants · ${distrib}`;
+
+    groups.forEach((members, gi) => {
+      const col = GROUP_COLORS[gi % GROUP_COLORS.length];
+      const defaultName = groupNames[gi] || `Groupe ${gi + 1}`;
+      const card = document.createElement('div');
+      card.className = 'group-card';
+      card.style.cssText = `background:${col.bg};border-color:${col.border};animation-delay:${gi*0.06}s`;
+
+      card.innerHTML = `
+        <div class="group-header" style="background:${col.bg}">
+          <input
+            class="group-name-editable"
+            style="color:${col.text}"
+            value="${defaultName}"
+            title="Cliquez pour renommer ce groupe"
+            data-gi="${gi}"
+            onchange="renameGroup(${gi}, this.value)"
+            onblur="renameGroup(${gi}, this.value)"
+          />
+          <span class="group-count">${members.length} membres</span>
+        </div>
+        <div class="group-members">
+          ${members.map((name, mi) => `
+            <div class="member-row">
+              <div class="member-avatar" style="background:${COLORS[mi % COLORS.length]}">${getInitials(name)}</div>
+              <span class="member-name">${name}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function renameGroup(gi, value) {
+    groupNames[gi] = value.trim() || `Groupe ${gi + 1}`;
+  }
+
+  // ── Copy results ──
+  function copyResults() {
+    if (!lastGroups.length) { alert('Générez d\'abord des groupes !'); return; }
+    let text = `GROUPES MI2\n${'─'.repeat(30)}\n\n`;
+    lastGroups.forEach((members, i) => {
+      const name = groupNames[i] || `GROUPE ${i+1}`;
+      text += `${name.toUpperCase()}\n`;
+      members.forEach(m => text += `  • ${m}\n`);
+      text += '\n';
+    });
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.btn-gold');
+      const original = btn.innerHTML;
+      btn.innerHTML = '✅ Copié !';
+      setTimeout(() => btn.innerHTML = original, 2000);
+    });
+  }
+
+  // ── Surprise mode ──
+  function startSurprise() {
+    if (!lastGroups.length) {
+      alert('Générez d\'abord des groupes avant le mode Surprise !');
+      return;
+    }
+    // Build flat queue: [{groupIndex, memberName}, ...]
+    surpriseQueue = [];
+    lastGroups.forEach((members, gi) => {
+      members.forEach(name => surpriseQueue.push({ gi, name }));
+    });
+    surpriseIndex = 0;
+    document.getElementById('surpriseOverlay').classList.add('active');
+    showSurpriseItem();
+  }
+
+  function showSurpriseItem() {
+    if (surpriseIndex >= surpriseQueue.length) {
+      document.getElementById('surpriseName').textContent = '🎉 Fin !';
+      document.getElementById('surpriseName').style.color = '#4caf8a';
+      document.getElementById('surpriseGroupLabel').textContent = 'Tous les groupes révélés';
+      document.getElementById('surpriseProgress').textContent = '';
+      document.getElementById('surpriseBarFill').style.width = '100%';
+      return;
+    }
+
+    const item = surpriseQueue[surpriseIndex];
+    const col = GROUP_COLORS[item.gi % GROUP_COLORS.length];
+    const gName = groupNames[item.gi] || `Groupe ${item.gi + 1}`;
+
+    document.getElementById('surpriseGroupLabel').textContent = gName.toUpperCase();
+
+    // Re-trigger animation
+    const nameEl = document.getElementById('surpriseName');
+    nameEl.style.animation = 'none';
+    void nameEl.offsetWidth;
+    nameEl.style.animation = 'revealName 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+    nameEl.textContent = item.name;
+    nameEl.style.color = col.text;
+
+    const pct = Math.round(((surpriseIndex + 1) / surpriseQueue.length) * 100);
+    document.getElementById('surpriseBarFill').style.width = pct + '%';
+    document.getElementById('surpriseProgress').textContent =
+      `${surpriseIndex + 1} / ${surpriseQueue.length} membres révélés`;
+  }
+
+  function surpriseNext() {
+    surpriseIndex++;
+    showSurpriseItem();
+  }
+
+  function closeSurprise() {
+    document.getElementById('surpriseOverlay').classList.remove('active');
+  }
+
+  // Keyboard support for surprise mode
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('surpriseOverlay').classList.contains('active')) {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') surpriseNext();
+      if (e.key === 'Escape') closeSurprise();
+    }
+  });
+
+  // Mode change
+  document.getElementById('modeSelect').addEventListener('change', function() {
+    const labels = {
+      bySize:  'Personnes par groupe (max)',
+      byCount: 'Nombre de groupes',
+      byCycle: 'Taille max par groupe (cycle)'
+    };
+    document.getElementById('valueLabel').textContent = labels[this.value] || 'Valeur';
+    updateStats();
+  });
+
+  document.getElementById('groupValue').addEventListener('input', updateStats);
+
+  // Init
+  buildStudentChips();
+  updateStats();
+</script>
+</body>
+</html>
